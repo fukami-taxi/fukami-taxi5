@@ -687,7 +687,8 @@
     var past = document.getElementById('newsPast');
     if(pastBtn && past){
       pastBtn.addEventListener('click', function(){
-        clearTimeout(timer);
+        // 過去のお知らせを押した時は、そこから、また15秒で閉じる
+        if(drawer.classList.contains('is-open')){ setOpen(true); }
         var show = past.hasAttribute('hidden');
         if(show){ past.removeAttribute('hidden'); } else { past.setAttribute('hidden',''); }
         pastBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
@@ -734,19 +735,19 @@
         .catch(function(){});
     }catch(e){}
 
+    var CLOSE_MS = 15000;   // 開いてから、この時間で自動で閉じる(15秒)
     function setOpen(v){
+      clearTimeout(timer);
       drawer.classList.toggle('is-open', v);
       tab.setAttribute('aria-expanded', v ? 'true' : 'false');
+      // 自動で開いた時も、「お知らせ」を押して開いた時も、15秒で閉じる
+      if(v){ timer = setTimeout(function(){ setOpen(false); }, CLOSE_MS); }
     }
     tab.addEventListener('click', function(){
-      clearTimeout(timer);
       setOpen(!drawer.classList.contains('is-open'));
     });
-    // 1秒後に自動で開いて最新情報を見せ、15秒後に閉じる
-    setTimeout(function(){
-      setOpen(true);
-      timer = setTimeout(function(){ setOpen(false); }, 15000);
-    }, 1000);
+    // 1秒後に自動で開いて最新情報を見せる(15秒後に閉じる)
+    setTimeout(function(){ setOpen(true); }, 1000);
   })();
 </script>
 </body>
